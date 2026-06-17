@@ -70,6 +70,7 @@ export const defaultYarleOptions: YarleOptions = {
   turndownOptions: {
     headingStyle: 'atx',
   },
+  lineEndingFormat: 'auto',
 };
 
 export let yarleOptions: YarleOptions = { ...defaultYarleOptions };

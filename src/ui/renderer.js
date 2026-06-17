@@ -54,21 +54,78 @@ window.electronAPI.onConfigLoaded(async (event, configFilePath, configObj) => {
 
 
 const configItems = document.getElementsByClassName('configurationItem')
+
+// Store initial config snapshot for modification highlighting
+let initialConfigSnapshot = {}
+
+// Helper function to check if a value has been modified
+const isModified = (key, currentValue) => {
+  if (!(key in initialConfigSnapshot)) return false
+  return JSON.stringify(initialConfigSnapshot[key]) !== JSON.stringify(currentValue)
+}
+
+// Apply bold styling to modified config items
+const updateModifiedHighlight = () => {
+  for(const configItem of configItems) {
+    const key = configItem.id
+    let currentValue = configItem.value
+    if (configItem.type === 'checkbox') {
+      currentValue = configItem.checked
+    }
+    
+    if (isModified(key, currentValue)) {
+      configItem.style.fontWeight = 'bold'
+      configItem.style.color = '#e74c3c'
+    } else {
+      configItem.style.fontWeight = 'normal'
+      configItem.style.color = ''
+    }
+  }
+}
+
 for(const configItem of configItems){
   configItem.addEventListener('change', async (event) => {
    // save changed value to store
    console.log('event:'+ JSON.stringify(event))
    let value = event.target.value
-   if (isBooleanString(event.target.value))
+   if (event.target.type === 'checkbox') {
+     value = event.target.checked
+   } else if (isBooleanString(event.target.value)) {
     value = JSON.parse(value)
+   }
    if (isCharacterMap(event.target.value))
     value = JSON.stringify(value)
     await window.electronAPI.store.set(event.target.id,value)
    const newStoredValue = await window.electronAPI.store.get(event.target.id)
    console.log('store value: ' + JSON.stringify(newStoredValue))
+   
+   // Update highlight for modified items
+   updateModifiedHighlight()
 })
 
 }
+
+// Save initial config snapshot after loading
+window.electronAPI.onConfigLoaded(async (event, configFilePath, configObj) => {
+  console.log('onConfigLoaded triggered')
+  console.log(JSON.stringify(configObj))
+  updateOutputFormat(configObj.outputFormat)
+  const flatConfigObj = flatten(configObj)
+  flatConfigObj.replacementCharacterMap = configObj.replacementCharacterMap
+  flatConfigObj.globalReplacementSettings = configObj.globalReplacementSettings;
+  flatConfigObj.encryptionPasswords = configObj.encryptionPasswords.join(',');
+  updateDomByFlatConfig(flatConfigObj, false);
+
+  window.electronAPI.store.set('configFilePath', configFilePath);
+  // tslint:disable-next-line:no-console
+  console.log(`configFilePath: ${configFilePath}`);
+  
+  // Save initial config snapshot for modification tracking
+  initialConfigSnapshot = { ...flatConfigObj }
+  setTimeout(updateModifiedHighlight, 100)
+  
+  return configFilePath;
+})
 const handleOutputFormatChange = ((event, initValue) => {
     //const defaultConfig = window.electronAPI.readFileSync(`${window.electronAPI.currentDir}/../../config.json`, 'utf-8');
     const defaultConfig = window.electronAPI.getConfigByType('ObsidianMD')

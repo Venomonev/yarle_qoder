@@ -4,6 +4,8 @@ import { TaskOutputFormat } from './task-output-format';
 import { CharacterMap } from 'CharacterMap';
 import { ImageSizeFormat } from 'image-size-format';
 
+export type LineEndingType = 'auto' | 'LF' | 'CRLF';
+
 export interface YarleOptions {
     enexDir?: string; // used by command line
     enexSources?: Array<string>; // used by the UI
@@ -73,4 +75,5 @@ export interface YarleOptions {
     keepEvernoteLinkIfNoNoteFound?: boolean;
     convertColorsToMDHighlight?: boolean;
     globalReplacementSettings?: Array<SearchAndReplace>;
+    lineEndingFormat?: LineEndingType;
 }

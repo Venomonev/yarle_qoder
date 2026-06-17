@@ -379,6 +379,19 @@
                         <option value="true">Yes</option>
 												<option value="false" selected>No</option>
 											</select>
+							<div class="form-group">
+								<label for="lineEndingFormat">
+									Line Ending Format:
+								</label>
+								<br><div style='font-size: 12px;'><i>(
+									Select the line ending format for generated Markdown files. Use LF for Obsidian compatibility.)</i></div>
+									<select name="lineEndingFormat" id="lineEndingFormat" class="form-control configurationItem">
+									<option value="auto" selected>Auto (System Default)</option>
+									<option value="LF">LF (Recommended for Obsidian)</option>
+									<option value="CRLF">CRLF (Windows Default)</option>
+									</select>
+									<br>
+								</div>
 												</div>
 													<div class="form-group">
 														<!--<input type="checkbox" value="false" id='addExtensionToInternalLinks'> -->

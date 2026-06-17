@@ -138,7 +138,18 @@
       "icon": "./src/ui/assets/icons/mac/icon.icns"
     },
     "win": {
-      "icon": "./src/ui/assets/icons/win/icon.png"
+      "icon": "./src/ui/assets/icons/win/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64", "ia32"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
     },
     "linux": {
       "icon": "./src/ui/assets/icons/png",

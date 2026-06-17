@@ -1,4 +1,5 @@
 import * as fs from 'fs';
+import * as os from 'os';
 
 import { setFileDates } from './content-utils';
 import { logger } from './../utils/logger';
@@ -7,9 +8,32 @@ import { isLogseqJournal } from './is-logseq-journal';
 import {getCreationTime} from './content-utils'
 import { EvernoteNoteData } from './../models';
 
+const getEOL = (): string => {
+  const format = yarleOptions.lineEndingFormat || 'auto';
+  
+  if (format === 'LF') {
+    return '\n';
+  }
+  if (format === 'CRLF') {
+    return '\r\n';
+  }
+  // auto: use system default
+  return os.EOL;
+};
+
+const normalizeLineEndings = (content: string, eol: string): string => {
+  // First normalize all line endings to LF
+  const normalized = content.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  // Then convert to target EOL
+  return normalized.replace(/\n/g, eol);
+};
+
 export const writeFile = (absFilePath: string, noteContent: string, pureNoteData: EvernoteNoteData): void => {
     try {
-      if (isLogseqJournal(yarleOptions) && fs.existsSync(absFilePath)){
+      const eol = getEOL();
+      const normalizedContent = normalizeLineEndings(noteContent, eol);
+      
+      if (isLogseqJournal(yarleOptions) && fs.existsSync(absFilePath)){
         // put the title as a first line
         const compoundJournalNoteTitle = `# Journal Note for ${getCreationTime(pureNoteData)}`
         const currentContent = fs.readFileSync(absFilePath, 'UTF-8')
@@ -18,11 +42,11 @@ export const writeFile = (absFilePath: string, noteContent: string, pureNoteData
           fs.writeFileSync(absFilePath, updatedContent)
         }
 
-        fs.appendFileSync(absFilePath, noteContent)
+        fs.appendFileSync(absFilePath, normalizedContent)
 
       }
       else {
-        fs.writeFileSync(absFilePath, noteContent);
+        fs.writeFileSync(absFilePath, normalizedContent);
         setFileDates(absFilePath, pureNoteData.created, pureNoteData.updated);
       }
     } catch (e) {
